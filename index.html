@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="اختبار تدريبي ومراجعة لكتاب مهارات الكتابة (100 عرب): الهمزة، الحذف والزيادة، الألف اللينة والتاء والهاء، التحرير والترقيم، كتابة الفقرة.">
-<title>اختبار مهارات الكتابة</title>
+<meta name="description" content="منصة تدريب ومراجعة لمقرر مهارات الكتابة (100 عرب): أسئلة على الكتاب كاملًا مع التصحيح ورقم الصفحة، وملخص القواعد، ونموذج للاختبار النهائي.">
+<meta name="theme-color" content="#1f4f8f">
+<meta property="og:title" content="مهارات الكتابة: منصة التدريب والمراجعة">
+<meta property="og:description" content="تدرّب على أسئلة كتاب مهارات الكتابة كاملًا، وراجع القواعد، وجرّب نموذج الاختبار النهائي.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f4f8f'/%3E%3Cpath d='M20 44 L40 18 L46 24 L26 50 L18 52 Z' fill='%23fff'/%3E%3C/svg%3E">
+<title>مهارات الكتابة: منصة التدريب والمراجعة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -53,6 +58,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .brand small{color:var(--muted);font-size:.78rem}
 .hbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px;font-size:.86rem;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.chip.icon{min-width:34px;justify-content:center;font-size:1rem;padding-inline:8px}
+.chip[aria-current="page"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .timer{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.02em;direction:ltr}
 .timer.low{color:var(--red);border-color:var(--red);background:var(--red-soft)}
 
@@ -76,7 +83,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .parts b{display:block}
 .parts span{font-size:.84rem;color:var(--muted)}
 .rules-list{margin:0;padding-inline-start:20px}
-.homecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.homecards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.homecards button.main{background:var(--accent);border-color:var(--accent)}
+.homecards button.main b,.homecards button.main span{color:var(--accent-ink)}
+.intro{color:var(--muted);margin-top:6px;max-width:62ch;line-height:1.8}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:.88rem;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.step{display:flex;align-items:center;gap:8px;font-size:1rem;margin-block:18px 10px}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.8rem;font-weight:700}
+.unitgrp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.unitgrp>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;margin-bottom:10px}
+.unitgrp h3{font-size:.98rem}
+.unitgrp h3 small{color:var(--muted);font-weight:500;font-size:.8rem;margin-inline-start:6px}
+.unitgrp .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.choice.sm button{padding:6px 14px;font-size:.9rem}
+.summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:18px}
+.summary .field{margin:0}
+.foot{color:var(--muted);font-size:.82rem;line-height:1.9;text-align:center;padding:10px 16px 48px}
 .homecards button{text-align:start;border:1px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .homecards b{color:var(--accent);font-size:1.02rem}
 .homecards span{font-size:.84rem;color:var(--muted);line-height:1.5}
@@ -236,12 +259,15 @@ textarea.ar{min-height:130px;resize:vertical;line-height:1.8}
   .conv label:last-child{grid-column:1/-1}
   .parts{grid-template-columns:1fr}
   .homecards,.tplform{grid-template-columns:1fr}
+  .summary{flex-direction:column;align-items:stretch}
   .resgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .keylist{grid-template-columns:1fr}
   .fixrow{grid-template-columns:1fr}
   .fixrow .arrow{display:none}
   .passage{font-size:1.2rem;padding:10px 12px}
   .brand small{display:none}
+  .hbtns{gap:6px}
+  .chip{padding:4px 10px;font-size:.82rem}
 }
 @media (prefers-reduced-motion:no-preference){.opt,.tok,.btn,.grid button{transition:background-color .15s,border-color .15s}}
 </style>
@@ -249,10 +275,11 @@ textarea.ar{min-height:130px;resize:vertical;line-height:1.8}
 <body>
 <div dir="rtl" lang="ar">
 <header class="top"><div class="wrap">
-  <div class="brand"><b>مهارات الكتابة</b><small>اختبار تدريبي · مراجعة القواعد · الاستعداد للاختبار</small></div>
+  <div class="brand"><b>مهارات الكتابة</b><small>منصة التدريب والمراجعة · 100 عرب</small></div>
   <div class="hbtns" id="hbtns"></div>
 </div></header>
-<main class="wrap" id="app"></main>
+<main class="wrap" id="app"><noscript><p class="card">يحتاج هذا الموقع إلى تفعيل JavaScript في المتصفح.</p></noscript></main>
+<footer class="foot wrap">أُعدّت الأسئلة والملخصات اعتمادًا على كتاب «مهارات الكتابة»، ومع كل إجابة رقم صفحتها في الكتاب.<br>مشروع تدريبي مستقل أعدّه طالب، وليس منصة رسمية للجامعة. تُحفظ محاولاتك على جهازك فقط.</footer>
 <div class="kbd" id="kbd" hidden><span>حروف الهمزة:</span>
   <button data-ch="أ">أ</button><button data-ch="إ">إ</button><button data-ch="آ">آ</button><button data-ch="ء">ء</button><button data-ch="ؤ">ؤ</button><button data-ch="ئ">ئ</button><button data-ch="ا">ا</button><button data-ch="ى">ى</button><button data-ch="ة">ة</button><button data-ch="ً">ـً</button>
 </div>
@@ -637,6 +664,13 @@ const PARTS=[
  {id:'px',title:'القطعة: أجب حسب المطلوب',pages:'ص 17–149'},
  {id:'pe',title:'الكتابة: فقرة، مقالة، رسالة',pages:'ص 79–143'}
 ];
+const UNITS=[
+ {id:'u1',title:'الوحدة الأولى: الرسم الإملائي',pages:'ص 13–61',parts:['p1','p2','p3','p4','p5']},
+ {id:'u2',title:'الوحدة الثانية: تحرير الكتابة وعلامات الترقيم والأخطاء الشائعة',pages:'ص 63–108',parts:['p6','p7','p8','p9']},
+ {id:'u3',title:'الوحدة الثالثة: كتابة الفقرة المقالية',pages:'ص 109–128',parts:['p10','p11']},
+ {id:'u4',title:'الوحدة الرابعة: الكتابة الوظيفية',pages:'ص 129–149',parts:['p12','p13']}];
+const SHORT={p8:'الأخطاء النحوية والتركيبية',p9:'الأخطاء الصرفية والمعجمية والإملائية',p10:'البناء النصي',p13:'الذكاء الاصطناعي'};
+const topicName=t=>t==='all'?'كل المواضيع':(UNITS.find(u=>u.id===t)||PARTS.find(p=>p.id===t)||{title:''}).title;
 const PTS={mcq:1,tf:1,text:1,seat:1,conv:1,ext:5,fix:5,essay:6};
 const TYPE_LBL={mcq:'اختيار من متعدد',tf:'صح أم خطأ',text:'سؤال كتابي',seat:'صورة الهمزة',conv:'تحويل',ext:'استخراج من نص',fix:'تصويب أخطاء',essay:'سؤال مقالي'};
 const Q=[];
@@ -1270,7 +1304,7 @@ const numOf=(att,id)=>LIST(att).findIndex(q=>q.id===id)+1;
 const DUR=att=>att.dur||DURATION;
 const QSECS={mcq:45,tf:30,seat:40,text:60,conv:75,ext:240,fix:240,essay:900};
 const durFor=list=>Math.max(5,Math.ceil(list.reduce((s,q)=>s+QSECS[q.type],0)/60/5)*5)*60000;
-const poolFor=topic=>Q.filter(q=>topic==='all'?!['px','pe'].includes(q.part):q.part===topic);
+const poolFor=topic=>{const u=UNITS.find(x=>x.id===topic);return Q.filter(q=>u?u.parts.includes(q.part):topic==='all'?!['px','pe'].includes(q.part):q.part===topic)};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const passageQs=k=>Q.filter(q=>q.ctx===k);
 function pickMock(){
@@ -1424,11 +1458,11 @@ function card(q,att,rv){
 
 /* ====================== RENDER: VIEWS ====================== */
 const app=document.getElementById('app'),hb=document.getElementById('hbtns');
-function themeBtn(){const dark=effTheme()==='dark';return `<button class="chip" data-act="theme" aria-label="تبديل المظهر">${dark?'الوضع الفاتح':'الوضع الداكن'}</button>`}
+function themeBtn(){const dark=effTheme()==='dark';return `<button class="chip icon" data-act="theme" aria-label="${dark?'الوضع الفاتح':'الوضع الداكن'}" title="${dark?'الوضع الفاتح':'الوضع الداكن'}">${dark?'☀':'☾'}</button>`}
 function header(){
   const a=active();
   if(UI.view==='exam'&&a){hb.innerHTML=`<span class="chip timer" id="timer" aria-label="الوقت المتبقي">--:--</span><button class="chip" data-act="navtoggle" aria-expanded="${UI.navOpen}">قائمة الأسئلة</button>${themeBtn()}`;tick()}
-  else hb.innerHTML=`${UI.view!=='rules'?'<button class="chip" data-act="rules">مراجعة القواعد</button>':''}${UI.view!=='prep'?'<button class="chip" data-act="prep">الاستعداد للاختبار</button>':''}${UI.view!=='home'?'<button class="chip" data-act="home">الصفحة الرئيسية</button>':''}${themeBtn()}`;
+  else{const nv=(v,l)=>`<button class="chip" data-act="${v}"${UI.view===v?' aria-current="page"':''}>${l}</button>`;hb.innerHTML=`${nv('home','الرئيسية')}${nv('rules','مراجعة القواعد')}${nv('prep','دليل الاختبار')}${themeBtn()}`}
 }
 function render(){header();({home:vHome,exam:vExam,confirm:vConfirm,result:vResult,review:vReview,rules:vRules,prep:vPrep}[UI.view])();}
 
@@ -1437,29 +1471,42 @@ function vHome(){
   const pool=UI.topic==='px'?passageQs('k1').length:poolFor(UI.topic).length,cnt=Math.min(UI.count,pool),est=durFor(pick(cnt,UI.topic))/60000;
   const cBtn=(v,l)=>`<button type="button" data-act="setcount" data-v="${v}" aria-pressed="${Math.min(UI.count,pool)===Math.min(v,pool)}">${l}</button>`;
   const tBtn=(v,l)=>`<button type="button" data-act="settopic" data-v="${v}" aria-pressed="${UI.topic===v}">${l}</button>`;
+  const tSm=(v,l)=>`<button type="button" data-act="settopic" data-v="${v}" aria-pressed="${UI.topic===v}">${l}</button>`;
+  const px=UI.topic==='px';
+  const nPass=Object.keys(PASS).length,nWrite=Q.filter(q=>q.part==='pe').length;
   const setup=a?`<div class="notice" style="margin-block:12px">لديك اختبار لم تسلّمه بعد (عدد الأسئلة: ${LIST(a).length}) · الوقت المتبقي: <b class="num">${clock(a.start+DUR(a)-Date.now())}</b></div>
     <div class="row-btns"><button class="btn primary" data-act="resume">أكمل الاختبار</button><button class="btn danger" data-act="discard">${UI.discard?'اضغط مرة أخرى لإلغائه':'ألغِ هذا الاختبار وابدأ من جديد'}</button></div>`
-  :`<h3 class="setq">كم سؤالًا تريد؟</h3>
-    <div class="choice">${cBtn(10,'10')}${cBtn(20,'20')}${cBtn(30,'30')}${cBtn(50,'50')}${cBtn(9999,'الكل ('+pool+')')}</div>
-    <h3 class="setq">الموضوع</h3>
-    <div class="choice">${tBtn('all','كل المواضيع')}${PARTS.filter(p=>p.id!=='pe').map(p=>tBtn(p.id,p.title)).join('')}</div>
-    <p class="hint" style="margin-top:12px">${UI.topic==='px'?'قطعة واحدة مختارة عشوائيًّا مع أسئلتها':`عدد الأسئلة: <b class="num">${cnt}</b> (مختارة عشوائيًّا${cnt<30&&cnt<pool?'، أسئلة قصيرة':''})`} · المدة: <b class="num">${est}:00</b> · الدرجة من 100</p>
-    <div class="field"><label for="stuName">اسمك (اختياري)</label><input id="stuName" data-act="name" value="${esc(D.name)}" placeholder="يظهر في النتيجة" autocomplete="name"></div>
-    <div class="row-btns"><button class="btn primary" data-act="start">ابدأ الاختبار</button><button class="btn" data-act="mock">نموذج الاختبار النهائي</button></div>`;
+  :`<h3 class="step"><i>1</i>اختر ما تريد التدرّب عليه</h3>
+    <div class="choice">${tSm('all','كل المواضيع')}${tSm('px','القطعة: أجب حسب المطلوب')}</div>
+    ${UNITS.map(u=>`<div class="unitgrp"><div><h3>${u.title}<small>${u.pages}</small></h3>${tSm(u.id,'الوحدة كاملة').replace('<button','<button class="chip"')}</div>
+      <div class="choice sm">${u.parts.map(id=>tSm(id,SHORT[id]||PARTS.find(p=>p.id===id).title)).join('')}</div></div>`).join('')}
+    ${px?'':`<h3 class="step"><i>2</i>عدد الأسئلة</h3>
+    <div class="choice">${cBtn(10,'10')}${cBtn(20,'20')}${cBtn(30,'30')}${cBtn(50,'50')}${cBtn(9999,'الكل ('+pool+')')}</div>`}
+    <div class="summary"><div><div class="lbl">${esc(topicName(UI.topic))}</div><div class="hint" style="margin-top:2px">${px?'قطعة واحدة مختارة عشوائيًّا مع أسئلتها':`<b class="num">${cnt}</b> سؤالًا مختارة عشوائيًّا`} · المدة <b class="num">${est}</b> دقيقة · الدرجة من 100</div></div>
+      <button class="btn primary" data-act="start">ابدأ التدريب</button></div>
+    <div class="field" style="margin-top:14px"><label for="stuName">اسمك (اختياري، يظهر في صفحة النتيجة)</label><input id="stuName" data-act="name" value="${esc(D.name)}" autocomplete="name"></div>`;
   app.innerHTML=`<section class="card">
-    <div class="hero"><div><div class="lbl">اختبار تدريبي · مهارات الكتابة (100 عرب)</div><h1>الاستعداد للاختبار النهائي</h1><div class="hint">${BOOK} · الكتاب كاملًا ص 17–169</div></div></div>
+    <div class="lbl">مقرر مهارات الكتابة (100 عرب)</div>
+    <h1 style="font-size:1.6rem;margin-top:4px">منصة التدريب والمراجعة</h1>
+    <p class="intro">أسئلة على الكتاب كاملًا (ص 17–169) تُصحَّح فورًا، ومع كل إجابة شرحها ورقم صفحتها في الكتاب. راجع القواعد، ثم تدرّب حسب الموضوع، ثم جرّب نموذج الاختبار النهائي.</p>
+    <div class="stats"><span><b>${Q.length}</b> سؤالًا</span><span><b>${PARTS.length-2}</b> موضوعًا في 4 وحدات</span><span><b>${nPass}</b> قطع</span><span><b>${nWrite}</b> مهمة كتابة</span></div>
     <div class="homecards">
-      <button type="button" data-act="rules"><b>مراجعة القواعد</b><span>كل قواعد الكتاب في صفحة واحدة مع أرقام الصفحات</span></button>
-      <button type="button" data-act="prep"><b>الاستعداد للاختبار</b><span>شكل الاختبار النهائي، والأخطاء الشائعة، وقوالب الكتابة، ونموذج كامل</span></button>
+      <button type="button" data-act="rules"><b>مراجعة القواعد</b><span>ملخص قواعد الكتاب كلها في صفحة واحدة، مع أرقام الصفحات</span></button>
+      <button type="button" data-act="prep"><b>دليل الاختبار</b><span>شكل الاختبار، والأخطاء الشائعة، وقوالب الكتابة</span></button>
+      <button type="button" class="main" data-act="mock"><b>نموذج الاختبار النهائي</b><span>قطعة + 20 سؤالًا + تصويب أخطاء + كتابة</span></button>
     </div>
+  </section>
+  <section class="card" id="practice">
+    <h2 style="font-size:1.15rem">التدريب حسب الموضوع</h2>
     ${setup}
-    <details style="margin-top:16px"><summary class="hint" style="cursor:pointer">كيف يعمل الاختبار؟</summary>
-    <ul class="rules-list hint">
+  </section>
+  <section class="card"><details><summary style="cursor:pointer;font-weight:600">كيف يعمل التدريب؟</summary>
+    <ul class="rules-list hint" style="margin-top:8px">
       <li>سؤالان أو ثلاثة في كل صفحة، وعدّاد تنازلي يسلّم الاختبار تلقائيًّا عند انتهاء الوقت.</li>
-      <li>بعد التسليم ترى درجتك، والإجابة الصحيحة لكل سؤال مع رقم صفحته في الكتاب.</li>
-      <li>في الكتابة التشكيل اختياري؛ المهم صورة الهمزة. يظهر أسفل الشاشة شريط لحروف الهمزة.</li>
-      <li>«نموذج الاختبار النهائي»: قطعة مع أسئلتها، ثم 20 سؤال اختيار من الكتاب كله، ثم نص فيه أخطاء شائعة تصوّبها، ثم مهمة كتابة (فقرة أو فقرة حجاجية أو رسالة أو منشور) تصحّحها بنفسك بقائمة نقاط.</li>
-      <li>محاولاتك محفوظة على هذا الجهاز وتستطيع مراجعتها لاحقًا.</li>
+      <li>بعد التسليم ترى درجتك، والإجابة الصحيحة لكل سؤال مع شرحها ورقم صفحتها في الكتاب.</li>
+      <li>في أسئلة الكتابة التشكيل اختياري؛ المهم صورة الحرف. يظهر أسفل الشاشة شريط لحروف الهمزة.</li>
+      <li>مهام الكتابة (الفقرة والرسالة والمنشور) تصحّحها بنفسك بقائمة نقاط، وتظهر لك إجابة نموذجية.</li>
+      <li>محاولاتك محفوظة على هذا الجهاز فقط، وتستطيع مراجعتها من «محاولاتي السابقة».</li>
     </ul></details>
   </section>
   ${done.length?`<section class="card"><h2 style="font-size:1.1rem;margin-bottom:8px">محاولاتي السابقة</h2>
@@ -1537,7 +1584,7 @@ function vReview(){
 }
 const RJ=[['r-hamza','الهمزة'],['r-hadhf','الحذف'],['r-ziyada','الزيادة'],['r-idgham','الإدغام'],['r-alif','الألف اللينة'],['r-ta','التاء والهاء'],['r-tahrir','التحرير'],['r-tarqim','الترقيم'],['r-faqra','الفقرة'],['r-akhta','الأخطاء الشائعة'],['r-maqala','الفقرة المقالية'],['r-hijaj','الاستدلال والإقناع'],['r-wazifi','الكتابة الوظيفية'],['r-ai','الذكاء الاصطناعي']];
 function vRules(){app.innerHTML=`<div class="pagehead"><div><div class="lbl">مراجعة القواعد</div><h2>كل قواعد الكتاب مع أرقام الصفحات (ص 17–149)</h2></div></div>
-  <div class="jumpbar">${RJ.map(([id,l])=>`<button type="button" data-act="jump" data-id="${id}">${l}</button>`).join('')}</div>`+document.getElementById('rulesTpl').innerHTML+`<div class="row-btns" style="margin-block:18px"><button class="btn primary" data-act="prep">الاستعداد للاختبار ←</button></div>`}
+  <div class="jumpbar">${RJ.map(([id,l])=>`<button type="button" data-act="jump" data-id="${id}">${l}</button>`).join('')}</div>`+document.getElementById('rulesTpl').innerHTML+`<div class="row-btns" style="margin-block:18px"><button class="btn primary" data-act="prep">دليل الاختبار ←</button></div>`}
 
 /* ---------- exam prep ---------- */
 const ph=(v,l)=>v.trim()?esc(v.trim()):`<mark>${l}</mark>`;
@@ -1575,7 +1622,7 @@ function vPrep(){
   const t=UI.tpl,gb=(v,l)=>`<button type="button" data-act="tplg" data-v="${v}" aria-pressed="${t.f===(v==='1')}">${l}</button>`;
   const inp=(f,l,ph2)=>`<label>${l}<input class="ar" data-act="tpl" data-f="${f}" dir="rtl" autocomplete="off" spellcheck="false" placeholder="${ph2}" value="${esc(t[f])}"></label>`;
   app.innerHTML=`<div class="prep">
-  <div class="pagehead"><div><div class="lbl">الاستعداد للاختبار</div><h2>الاختبار النهائي: الكتاب كاملًا (ص 17–169)، وأغلبه أسئلة موضوعية</h2></div></div>
+  <div class="pagehead"><div><div class="lbl">دليل الاختبار</div><h2>الاختبار النهائي: الكتاب كاملًا (ص 17–169)، وأغلبه أسئلة موضوعية</h2></div></div>
   <div class="jumpbar"><button type="button" data-act="jump" data-id="x-form">شكل الاختبار</button><button type="button" data-act="jump" data-id="x-err">الأخطاء الشائعة</button><button type="button" data-act="jump" data-id="x-pass">سؤال القطعة</button><button type="button" data-act="jump" data-id="x-mcq">سؤال الاختيار</button><button type="button" data-act="jump" data-id="x-write">قوالب الكتابة</button><button type="button" data-act="jump" data-id="x-para">قالب الفقرة</button><button type="button" data-act="jump" data-id="x-last">قبل الدخول</button></div>
   <section class="card" id="x-form"><h2 style="font-size:1.1rem;margin-bottom:8px">شكل الاختبار</h2>
     <table class="hist"><thead><tr><th>السؤال</th><th>المطلوب</th><th>كيف تتدرب هنا</th></tr></thead><tbody>

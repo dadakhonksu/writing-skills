@@ -77,6 +77,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .stats .ic{color:var(--accent)}
 .unitgrp h3{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
 .unitgrp h3 .ic{color:var(--accent);width:1.3em;height:1.3em}
+.unithead{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;text-align:start;font-weight:700;font-size:.98rem;flex:1;min-width:0}
+.unithead .ic{color:var(--accent);width:1.3em;height:1.3em}
+.unithead .ut{display:flex;flex-direction:column;line-height:1.45;min-width:0}
+.unithead .ut small{color:var(--muted);font-weight:500;font-size:.8rem}
+.unithead .chev{display:none;margin-inline-start:auto;color:var(--muted);transition:transform .2s}
+.unitgrp .cnt{display:none;color:var(--muted);font-size:.78rem;font-weight:600}
+.errgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
+.errgrid div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:7px 2px;border-bottom:1px solid var(--line)}
+.errgrid s{color:var(--red);text-decoration-thickness:1px}
+.errgrid b{color:var(--green);font-family:Amiri,"Traditional Arabic",serif;font-size:1.08rem}
+.errgrid i{font-style:normal;color:var(--muted)}
 .choice button .ic{margin-inline-end:6px}
 .prep .card>h2{display:flex;align-items:center;gap:8px}
 .prep .card>h2 .ic,h2.sect .ic{color:var(--accent);width:1.25em;height:1.25em}
@@ -282,7 +293,35 @@ textarea.ar{min-height:130px;resize:vertical;line-height:1.8}
   .conv label:last-child{grid-column:1/-1}
   .parts{grid-template-columns:1fr}
   .homecards,.tplform{grid-template-columns:1fr}
-  .summary{flex-direction:column;align-items:stretch}
+  .card{padding:16px;margin-block:12px}
+  .intro .more,.stats,.summary .more{display:none}
+  .summary .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .summary>div{min-width:0}
+  .homecards{grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .homecards button{padding:10px 12px;flex-direction:row;align-items:center;gap:8px}
+  .homecards button span{display:none}
+  .homecards .ic{width:22px;height:22px;margin:0}
+  .homecards b{font-size:.95rem}
+  .homecards button.main{grid-column:1/-1;order:-1;padding:13px 14px}
+  .unitgrp{padding:0;margin-top:8px}
+  .unitgrp>div:first-child{margin:0;padding:11px 12px;flex-wrap:nowrap}
+  .unithead .chev{display:inline-block}
+  .unitgrp .cnt{display:inline}
+  .unitgrp.closed .choice,.unitgrp.closed .whole{display:none}
+  .unitgrp:not(.closed) .chev{transform:rotate(180deg)}
+  .unitgrp:not(.closed) .choice{padding:0 12px 12px}
+  .unitgrp .unithead small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .choice{gap:6px}
+  .choice button{padding:6px 14px;font-size:.9rem}
+  .step{margin-block:14px 8px}
+  .summary{position:sticky;bottom:8px;z-index:5;flex-wrap:nowrap;box-shadow:0 6px 20px rgba(20,32,55,.18);border:1px solid var(--line);background:var(--paper);padding:10px 12px;gap:10px}
+  .summary .hint{font-size:.8rem}
+  .summary .btn{flex:none}
+  .jumpbar{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
+  .jumpbar::-webkit-scrollbar{display:none}
+  .jumpbar button{flex:none}
+  .errgrid{grid-template-columns:1fr}
+  h1{font-size:1.35rem!important}
   .resgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .keylist{grid-template-columns:1fr}
   .fixrow{grid-template-columns:1fr}
@@ -1524,17 +1563,17 @@ function vHome(){
     <div class="row-btns"><button class="btn primary" data-act="resume">أكمل الاختبار</button><button class="btn danger" data-act="discard">${UI.discard?'اضغط مرة أخرى لإلغائه':'ألغِ هذا الاختبار وابدأ من جديد'}</button></div>`
   :`<h3 class="step"><i>1</i>اختر ما تريد التدرّب عليه</h3>
     <div class="choice">${tSm('all',ico('grid')+'كل المواضيع')}${tSm('px',ico('file')+'القطعة: أجب حسب المطلوب')}</div>
-    ${UNITS.map(u=>`<div class="unitgrp"><div><h3>${ico(u.ic)}${u.title}<small>${u.pages}</small></h3>${tSm(u.id,'الوحدة كاملة').replace('<button','<button class="chip"')}</div>
-      <div class="choice sm">${u.parts.map(id=>tSm(id,SHORT[id]||PARTS.find(p=>p.id===id).title)).join('')}</div></div>`).join('')}
+    ${UNITS.map(u=>{const [un,ut]=u.title.split(': '),sel=UI.topic===u.id||u.parts.includes(UI.topic),open=UI.openUnit===u.id||(UI.openUnit===undefined&&sel);
+      return `<div class="unitgrp${open?'':' closed'}"><div><button type="button" class="unithead" data-act="unit" data-v="${u.id}" aria-expanded="${open}">${ico(u.ic)}<span class="ut"><span>${un}${sel?' <span class="cnt">· مختار</span>':''}</span><small>${ut} · ${u.pages}</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>${tSm(u.id,'الوحدة كاملة').replace('<button','<button class="chip whole"')}</div>
+      <div class="choice sm">${u.parts.map(id=>tSm(id,SHORT[id]||PARTS.find(p=>p.id===id).title)).join('')}</div></div>`}).join('')}
     ${px?'':`<h3 class="step"><i>2</i>عدد الأسئلة</h3>
     <div class="choice">${cBtn(10,'10')}${cBtn(20,'20')}${cBtn(30,'30')}${cBtn(50,'50')}${cBtn(9999,'الكل ('+pool+')')}</div>`}
-    <div class="summary"><div><div class="lbl">${esc(topicName(UI.topic))}</div><div class="hint" style="margin-top:2px">${px?'قطعة واحدة مختارة عشوائيًّا مع أسئلتها':`<b class="num">${cnt}</b> سؤالًا مختارة عشوائيًّا`} · المدة <b class="num">${est}</b> دقيقة · الدرجة من 100</div></div>
-      <button class="btn primary" data-act="start">ابدأ التدريب${ico('arrow')}</button></div>
-    <div class="field" style="margin-top:14px"><label for="stuName">اسمك (اختياري، يظهر في صفحة النتيجة)</label><input id="stuName" data-act="name" value="${esc(D.name)}" autocomplete="name"></div>`;
+    <div class="summary"><div><div class="lbl">${esc(topicName(UI.topic))}</div><div class="hint" style="margin-top:2px">${px?'قطعة واحدة مختارة عشوائيًّا مع أسئلتها':`<b class="num">${cnt}</b> سؤالًا<span class="more"> مختارة عشوائيًّا</span>`} · <b class="num">${est}</b> دقيقة<span class="more"> · الدرجة من 100</span></div></div>
+      <button class="btn primary" data-act="start">ابدأ التدريب${ico('arrow')}</button></div>`;
   app.innerHTML=`<section class="card">
     <div class="lbl">مقرر مهارات الكتابة (100 عرب)</div>
     <h1 style="font-size:1.6rem;margin-top:4px">منصة التدريب والمراجعة</h1>
-    <p class="intro">أسئلة على الكتاب كاملًا (ص 17–169) تُصحَّح فورًا، ومع كل إجابة شرحها ورقم صفحتها في الكتاب. راجع القواعد، ثم تدرّب حسب الموضوع، ثم جرّب نموذج الاختبار النهائي.</p>
+    <p class="intro">أسئلة على الكتاب كاملًا (ص 17–169) تُصحَّح فورًا، ومع كل إجابة شرحها ورقم صفحتها.<span class="more"> راجع القواعد، ثم تدرّب حسب الموضوع، ثم جرّب نموذج الاختبار النهائي.</span></p>
     <div class="stats"><span>${ico('help')}<b>${Q.length}</b> سؤالًا</span><span>${ico('layers')}<b>${PARTS.length-2}</b> موضوعًا في 4 وحدات</span><span>${ico('file')}<b>${nPass}</b> قطع</span><span>${ico('pen')}<b>${nWrite}</b> مهمة كتابة</span></div>
     <div class="homecards">
       <button type="button" data-act="rules">${ico('book')}<b>مراجعة القواعد</b><span>ملخص قواعد الكتاب كلها في صفحة واحدة، مع أرقام الصفحات</span></button>
@@ -1546,7 +1585,8 @@ function vHome(){
     <h2 class="sect" style="font-size:1.15rem">${ico('layers')}التدريب حسب الموضوع</h2>
     ${setup}
   </section>
-  <section class="card"><details><summary style="cursor:pointer;font-weight:600">كيف يعمل التدريب؟</summary>
+  <section class="card"><details><summary style="cursor:pointer;font-weight:600">كيف يعمل التدريب؟ · اسمك في النتيجة</summary>
+    <div class="field" style="margin-top:12px"><label for="stuName">اسمك (اختياري، يظهر في صفحة النتيجة)</label><input id="stuName" data-act="name" value="${esc(D.name)}" autocomplete="name"></div>
     <ul class="rules-list hint" style="margin-top:8px">
       <li>سؤالان أو ثلاثة في كل صفحة، وعدّاد تنازلي يسلّم الاختبار تلقائيًّا عند انتهاء الوقت.</li>
       <li>بعد التسليم ترى درجتك، والإجابة الصحيحة لكل سؤال مع شرحها ورقم صفحتها في الكتاب.</li>
@@ -1681,7 +1721,7 @@ function vPrep(){
   </section>
   <section class="card" id="x-err"><h2 style="font-size:1.1rem;margin-bottom:8px">${ico('alert')}الأخطاء الشائعة: 30 خطأ يتكرّر في الاختبار</h2>
     <p>في «صوّب الخطأ» اكتب ثلاثة أشياء: <b>الخطأ</b> ← <b>الصواب</b> ← <b>التعليل</b>. التعليلات كلها في «مراجعة القواعد» ص 83–108.</p>
-    <div class="tablebox"><table class="hist"><thead><tr><th>الخطأ</th><th>الصواب</th><th>الخطأ</th><th>الصواب</th></tr></thead><tbody>${ERRS.reduce((r,e,i)=>(i%2?r[r.length-1].push(e):r.push([e]),r),[]).map(([a,b])=>`<tr><td>${a[0]}</td><td class="amiri"><b>${a[1]}</b></td><td>${b?b[0]:''}</td><td class="amiri"><b>${b?b[1]:''}</b></td></tr>`).join('')}</tbody></table></div>
+    <div class="errgrid">${ERRS.map(([x,y])=>`<div><s>${x}</s><i>←</i><b>${y}</b></div>`).join('')}</div>
     <div class="row-btns" style="margin-top:14px"><button class="btn" data-act="practice" data-v="p8">تدرّب: النحوية والتركيبية</button><button class="btn" data-act="practice" data-v="p9">تدرّب: الصرفية والمعجمية والإملائية</button></div>
   </section>
   <section class="card" id="x-pass"><h2 style="font-size:1.1rem;margin-bottom:8px">${ico('file')}سؤال القطعة: طريقة الإجابة</h2>
@@ -1772,6 +1812,7 @@ function onAct(t){
     case 'resume':UI.view='exam';render();window.scrollTo(0,0);return;
     case 'setcount':UI.count=+t.dataset.v;render();return;
     case 'settopic':UI.topic=t.dataset.v;render();return;
+    case 'unit':{const o=t.closest('.unitgrp');UI.openUnit=o&&!o.classList.contains('closed')?null:t.dataset.v;render();return}
     case 'discard':if(!UI.discard){UI.discard=true;render();setTimeout(()=>{if(UI.discard){UI.discard=false;if(UI.view==='home')render()}},4000);return}
       UI.discard=false;D.attempts=D.attempts.filter(x=>x!==att);persist();render();return;
     case 'navtoggle':UI.navOpen=!UI.navOpen;render();return;

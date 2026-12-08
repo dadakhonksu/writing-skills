@@ -58,6 +58,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .brand small{color:var(--muted);font-size:.78rem}
 .hbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px;font-size:.86rem;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.homecards .ic{width:30px;height:30px;margin-bottom:8px;color:var(--accent)}
+.homecards button.main .ic{color:var(--accent-ink)}
+.stats span{display:inline-flex;align-items:center;gap:6px}
+.stats .ic{color:var(--accent)}
+.unitgrp h3{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.unitgrp h3 .ic{color:var(--accent);width:1.3em;height:1.3em}
+.choice button .ic{margin-inline-end:6px}
+.prep .card>h2{display:flex;align-items:center;gap:8px}
+.prep .card>h2 .ic,h2.sect .ic{color:var(--accent);width:1.25em;height:1.25em}
+h2.sect{display:flex;align-items:center;gap:8px}
 .chip.icon{min-width:34px;justify-content:center;font-size:1rem;padding-inline:8px}
 .chip[aria-current="page"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .timer{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.02em;direction:ltr}
@@ -268,6 +280,7 @@ textarea.ar{min-height:130px;resize:vertical;line-height:1.8}
   .brand small{display:none}
   .hbtns{gap:6px}
   .chip{padding:4px 10px;font-size:.82rem}
+  .hbtns .chip:not(.icon) .ic{display:none}
 }
 @media (prefers-reduced-motion:no-preference){.opt,.tok,.btn,.grid button{transition:background-color .15s,border-color .15s}}
 </style>
@@ -664,11 +677,33 @@ const PARTS=[
  {id:'px',title:'القطعة: أجب حسب المطلوب',pages:'ص 17–149'},
  {id:'pe',title:'الكتابة: فقرة، مقالة، رسالة',pages:'ص 79–143'}
 ];
+const IC={
+ home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+ compass:'<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
+ exam:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+ moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+ pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ check:'<path d="M21 6H3M21 12H11M21 18H13"/><path d="m3 16 2 2 4-4"/>',
+ para:'<path d="M21 6H3M21 12H3M21 18H9"/>',
+ brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+ arrow:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+ list:'<path d="M3 6h13M3 12h13M3 18h13M21 6h.01M21 12h.01M21 18h.01"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
+ layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+ alert:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+ checks:'<path d="m3 7 2 2 4-4M3 17l2 2 4-4M13 6h8M13 12h8M13 18h8"/>',
+ done:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+ history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'};
+const ico=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n]}</svg>`;
 const UNITS=[
- {id:'u1',title:'الوحدة الأولى: الرسم الإملائي',pages:'ص 13–61',parts:['p1','p2','p3','p4','p5']},
- {id:'u2',title:'الوحدة الثانية: تحرير الكتابة وعلامات الترقيم والأخطاء الشائعة',pages:'ص 63–108',parts:['p6','p7','p8','p9']},
- {id:'u3',title:'الوحدة الثالثة: كتابة الفقرة المقالية',pages:'ص 109–128',parts:['p10','p11']},
- {id:'u4',title:'الوحدة الرابعة: الكتابة الوظيفية',pages:'ص 129–149',parts:['p12','p13']}];
+ {id:'u1',title:'الوحدة الأولى: الرسم الإملائي',pages:'ص 13–61',parts:['p1','p2','p3','p4','p5'],ic:'pen'},
+ {id:'u2',title:'الوحدة الثانية: تحرير الكتابة وعلامات الترقيم والأخطاء الشائعة',pages:'ص 63–108',parts:['p6','p7','p8','p9'],ic:'check'},
+ {id:'u3',title:'الوحدة الثالثة: كتابة الفقرة المقالية',pages:'ص 109–128',parts:['p10','p11'],ic:'para'},
+ {id:'u4',title:'الوحدة الرابعة: الكتابة الوظيفية',pages:'ص 129–149',parts:['p12','p13'],ic:'brief'}];
 const SHORT={p8:'الأخطاء النحوية والتركيبية',p9:'الأخطاء الصرفية والمعجمية والإملائية',p10:'البناء النصي',p13:'الذكاء الاصطناعي'};
 const topicName=t=>t==='all'?'كل المواضيع':(UNITS.find(u=>u.id===t)||PARTS.find(p=>p.id===t)||{title:''}).title;
 const PTS={mcq:1,tf:1,text:1,seat:1,conv:1,ext:5,fix:5,essay:6};
@@ -1458,11 +1493,11 @@ function card(q,att,rv){
 
 /* ====================== RENDER: VIEWS ====================== */
 const app=document.getElementById('app'),hb=document.getElementById('hbtns');
-function themeBtn(){const dark=effTheme()==='dark';return `<button class="chip icon" data-act="theme" aria-label="${dark?'الوضع الفاتح':'الوضع الداكن'}" title="${dark?'الوضع الفاتح':'الوضع الداكن'}">${dark?'☀':'☾'}</button>`}
+function themeBtn(){const dark=effTheme()==='dark';return `<button class="chip icon" data-act="theme" aria-label="${dark?'الوضع الفاتح':'الوضع الداكن'}" title="${dark?'الوضع الفاتح':'الوضع الداكن'}">${ico(dark?'sun':'moon')}</button>`}
 function header(){
   const a=active();
-  if(UI.view==='exam'&&a){hb.innerHTML=`<span class="chip timer" id="timer" aria-label="الوقت المتبقي">--:--</span><button class="chip" data-act="navtoggle" aria-expanded="${UI.navOpen}">قائمة الأسئلة</button>${themeBtn()}`;tick()}
-  else{const nv=(v,l)=>`<button class="chip" data-act="${v}"${UI.view===v?' aria-current="page"':''}>${l}</button>`;hb.innerHTML=`${nv('home','الرئيسية')}${nv('rules','مراجعة القواعد')}${nv('prep','دليل الاختبار')}${themeBtn()}`}
+  if(UI.view==='exam'&&a){hb.innerHTML=`<span class="chip timer" id="timer" aria-label="الوقت المتبقي">--:--</span><button class="chip" data-act="navtoggle" aria-expanded="${UI.navOpen}">${ico('list')}قائمة الأسئلة</button>${themeBtn()}`;tick()}
+  else{const nv=(v,l,i)=>`<button class="chip" data-act="${v}"${UI.view===v?' aria-current="page"':''}>${ico(i)}${l}</button>`;hb.innerHTML=`${nv('home','الرئيسية','home')}${nv('rules','مراجعة القواعد','book')}${nv('prep','دليل الاختبار','compass')}${themeBtn()}`}
 }
 function render(){header();({home:vHome,exam:vExam,confirm:vConfirm,result:vResult,review:vReview,rules:vRules,prep:vPrep}[UI.view])();}
 
@@ -1477,27 +1512,27 @@ function vHome(){
   const setup=a?`<div class="notice" style="margin-block:12px">لديك اختبار لم تسلّمه بعد (عدد الأسئلة: ${LIST(a).length}) · الوقت المتبقي: <b class="num">${clock(a.start+DUR(a)-Date.now())}</b></div>
     <div class="row-btns"><button class="btn primary" data-act="resume">أكمل الاختبار</button><button class="btn danger" data-act="discard">${UI.discard?'اضغط مرة أخرى لإلغائه':'ألغِ هذا الاختبار وابدأ من جديد'}</button></div>`
   :`<h3 class="step"><i>1</i>اختر ما تريد التدرّب عليه</h3>
-    <div class="choice">${tSm('all','كل المواضيع')}${tSm('px','القطعة: أجب حسب المطلوب')}</div>
-    ${UNITS.map(u=>`<div class="unitgrp"><div><h3>${u.title}<small>${u.pages}</small></h3>${tSm(u.id,'الوحدة كاملة').replace('<button','<button class="chip"')}</div>
+    <div class="choice">${tSm('all',ico('grid')+'كل المواضيع')}${tSm('px',ico('file')+'القطعة: أجب حسب المطلوب')}</div>
+    ${UNITS.map(u=>`<div class="unitgrp"><div><h3>${ico(u.ic)}${u.title}<small>${u.pages}</small></h3>${tSm(u.id,'الوحدة كاملة').replace('<button','<button class="chip"')}</div>
       <div class="choice sm">${u.parts.map(id=>tSm(id,SHORT[id]||PARTS.find(p=>p.id===id).title)).join('')}</div></div>`).join('')}
     ${px?'':`<h3 class="step"><i>2</i>عدد الأسئلة</h3>
     <div class="choice">${cBtn(10,'10')}${cBtn(20,'20')}${cBtn(30,'30')}${cBtn(50,'50')}${cBtn(9999,'الكل ('+pool+')')}</div>`}
     <div class="summary"><div><div class="lbl">${esc(topicName(UI.topic))}</div><div class="hint" style="margin-top:2px">${px?'قطعة واحدة مختارة عشوائيًّا مع أسئلتها':`<b class="num">${cnt}</b> سؤالًا مختارة عشوائيًّا`} · المدة <b class="num">${est}</b> دقيقة · الدرجة من 100</div></div>
-      <button class="btn primary" data-act="start">ابدأ التدريب</button></div>
+      <button class="btn primary" data-act="start">ابدأ التدريب${ico('arrow')}</button></div>
     <div class="field" style="margin-top:14px"><label for="stuName">اسمك (اختياري، يظهر في صفحة النتيجة)</label><input id="stuName" data-act="name" value="${esc(D.name)}" autocomplete="name"></div>`;
   app.innerHTML=`<section class="card">
     <div class="lbl">مقرر مهارات الكتابة (100 عرب)</div>
     <h1 style="font-size:1.6rem;margin-top:4px">منصة التدريب والمراجعة</h1>
     <p class="intro">أسئلة على الكتاب كاملًا (ص 17–169) تُصحَّح فورًا، ومع كل إجابة شرحها ورقم صفحتها في الكتاب. راجع القواعد، ثم تدرّب حسب الموضوع، ثم جرّب نموذج الاختبار النهائي.</p>
-    <div class="stats"><span><b>${Q.length}</b> سؤالًا</span><span><b>${PARTS.length-2}</b> موضوعًا في 4 وحدات</span><span><b>${nPass}</b> قطع</span><span><b>${nWrite}</b> مهمة كتابة</span></div>
+    <div class="stats"><span>${ico('help')}<b>${Q.length}</b> سؤالًا</span><span>${ico('layers')}<b>${PARTS.length-2}</b> موضوعًا في 4 وحدات</span><span>${ico('file')}<b>${nPass}</b> قطع</span><span>${ico('pen')}<b>${nWrite}</b> مهمة كتابة</span></div>
     <div class="homecards">
-      <button type="button" data-act="rules"><b>مراجعة القواعد</b><span>ملخص قواعد الكتاب كلها في صفحة واحدة، مع أرقام الصفحات</span></button>
-      <button type="button" data-act="prep"><b>دليل الاختبار</b><span>شكل الاختبار، والأخطاء الشائعة، وقوالب الكتابة</span></button>
-      <button type="button" class="main" data-act="mock"><b>نموذج الاختبار النهائي</b><span>قطعة + 20 سؤالًا + تصويب أخطاء + كتابة</span></button>
+      <button type="button" data-act="rules">${ico('book')}<b>مراجعة القواعد</b><span>ملخص قواعد الكتاب كلها في صفحة واحدة، مع أرقام الصفحات</span></button>
+      <button type="button" data-act="prep">${ico('compass')}<b>دليل الاختبار</b><span>شكل الاختبار، والأخطاء الشائعة، وقوالب الكتابة</span></button>
+      <button type="button" class="main" data-act="mock">${ico('exam')}<b>نموذج الاختبار النهائي</b><span>قطعة + 20 سؤالًا + تصويب أخطاء + كتابة</span></button>
     </div>
   </section>
   <section class="card" id="practice">
-    <h2 style="font-size:1.15rem">التدريب حسب الموضوع</h2>
+    <h2 class="sect" style="font-size:1.15rem">${ico('layers')}التدريب حسب الموضوع</h2>
     ${setup}
   </section>
   <section class="card"><details><summary style="cursor:pointer;font-weight:600">كيف يعمل التدريب؟</summary>
@@ -1509,7 +1544,7 @@ function vHome(){
       <li>محاولاتك محفوظة على هذا الجهاز فقط، وتستطيع مراجعتها من «محاولاتي السابقة».</li>
     </ul></details>
   </section>
-  ${done.length?`<section class="card"><h2 style="font-size:1.1rem;margin-bottom:8px">محاولاتي السابقة</h2>
+  ${done.length?`<section class="card"><h2 class="sect" style="font-size:1.1rem;margin-bottom:8px">${ico('history')}محاولاتي السابقة</h2>
   <div class="tablebox"><table class="hist"><thead><tr><th>التاريخ</th><th>الأسئلة</th><th>الدرجة</th><th>التقدير</th><th>الزمن</th><th></th></tr></thead><tbody>${done.map(x=>{const t=totals(x);return `<tr><td>${new Date(x.start).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${t.n}</td><td><b>${fmt(t.pct)}</b> / 100${t.pend?` <span class="hint">(+ ${t.pend} مقالي)</span>`:''}</td><td>${gradeLabel(t.pct)}</td><td>${clock(x.end-x.start)}</td><td><button class="btn" data-act="openres" data-att="${x.id}">المراجعة</button></td></tr>`}).join('')}</tbody></table></div></section>`:''}`;
 }
 
@@ -1624,38 +1659,38 @@ function vPrep(){
   app.innerHTML=`<div class="prep">
   <div class="pagehead"><div><div class="lbl">دليل الاختبار</div><h2>الاختبار النهائي: الكتاب كاملًا (ص 17–169)، وأغلبه أسئلة موضوعية</h2></div></div>
   <div class="jumpbar"><button type="button" data-act="jump" data-id="x-form">شكل الاختبار</button><button type="button" data-act="jump" data-id="x-err">الأخطاء الشائعة</button><button type="button" data-act="jump" data-id="x-pass">سؤال القطعة</button><button type="button" data-act="jump" data-id="x-mcq">سؤال الاختيار</button><button type="button" data-act="jump" data-id="x-write">قوالب الكتابة</button><button type="button" data-act="jump" data-id="x-para">قالب الفقرة</button><button type="button" data-act="jump" data-id="x-last">قبل الدخول</button></div>
-  <section class="card" id="x-form"><h2 style="font-size:1.1rem;margin-bottom:8px">شكل الاختبار</h2>
+  <section class="card" id="x-form"><h2 style="font-size:1.1rem;margin-bottom:8px">${ico('exam')}شكل الاختبار</h2>
     <table class="hist"><thead><tr><th>السؤال</th><th>المطلوب</th><th>كيف تتدرب هنا</th></tr></thead><tbody>
       <tr><td><b>اختيار من متعدد · صح وخطأ</b></td><td>أغلب الاختبار، على الكتاب كله، وأهمّه الجديد بعد المنتصف (ص 83–149)</td><td>«كل المواضيع» أو موضوعًا واحدًا من الصفحة الرئيسية</td></tr>
       <tr><td><b>صوّب الخطأ</b></td><td>جمل أو نص فيه أخطاء شائعة: حدّد الخطأ، واكتب الصواب، وعلّل</td><td>جدول الأخطاء أدناه، وموضوعا «الأخطاء الشائعة»</td></tr>
       <tr><td><b>القطعة</b></td><td>أجب حسب المطلوب: الإملاء والترقيم، والفكرة الرئيسة، ونوع الجمل الداعمة والخاتمة، والادّعاء والدعم، وعناصر الرسالة</td><td>موضوع «القطعة» (ستّ قطع)</td></tr>
       <tr><td><b>الكتابة (محتملة)</b></td><td>فقرة، أو فقرة حجاجية، أو رسالة إدارية، أو منشور وتغريدة</td><td>قوالب الكتابة أدناه، ثم «تدرّب على كتابة»</td></tr>
     </tbody></table>
-    <div class="row-btns" style="margin-top:14px"><button class="btn primary" data-act="mock">ابدأ نموذج الاختبار النهائي</button><span class="hint">قطعة + 20 سؤال اختيار + تصويب أخطاء + كتابة، مع التصحيح</span></div>
+    <div class="row-btns" style="margin-top:14px"><button class="btn primary" data-act="mock">${ico('exam')}ابدأ نموذج الاختبار النهائي</button><span class="hint">قطعة + 20 سؤال اختيار + تصويب أخطاء + كتابة، مع التصحيح</span></div>
   </section>
-  <section class="card" id="x-err"><h2 style="font-size:1.1rem;margin-bottom:8px">الأخطاء الشائعة: 30 خطأ يتكرّر في الاختبار</h2>
+  <section class="card" id="x-err"><h2 style="font-size:1.1rem;margin-bottom:8px">${ico('alert')}الأخطاء الشائعة: 30 خطأ يتكرّر في الاختبار</h2>
     <p>في «صوّب الخطأ» اكتب ثلاثة أشياء: <b>الخطأ</b> ← <b>الصواب</b> ← <b>التعليل</b>. التعليلات كلها في «مراجعة القواعد» ص 83–108.</p>
     <div class="tablebox"><table class="hist"><thead><tr><th>الخطأ</th><th>الصواب</th><th>الخطأ</th><th>الصواب</th></tr></thead><tbody>${ERRS.reduce((r,e,i)=>(i%2?r[r.length-1].push(e):r.push([e]),r),[]).map(([a,b])=>`<tr><td>${a[0]}</td><td class="amiri"><b>${a[1]}</b></td><td>${b?b[0]:''}</td><td class="amiri"><b>${b?b[1]:''}</b></td></tr>`).join('')}</tbody></table></div>
     <div class="row-btns" style="margin-top:14px"><button class="btn" data-act="practice" data-v="p8">تدرّب: النحوية والتركيبية</button><button class="btn" data-act="practice" data-v="p9">تدرّب: الصرفية والمعجمية والإملائية</button></div>
   </section>
-  <section class="card" id="x-pass"><h2 style="font-size:1.1rem;margin-bottom:8px">سؤال القطعة: طريقة الإجابة</h2>
+  <section class="card" id="x-pass"><h2 style="font-size:1.1rem;margin-bottom:8px">${ico('file')}سؤال القطعة: طريقة الإجابة</h2>
     <p><b>1. امسح القطعة بحثًا عن:</b></p>
     <ol class="steps"><li>أفعال تنتهي بـ«وا» (كتبوا) وأسماء بـ«و» (مهندسو).</li><li>«ما» أو «مَن» بعد حرف جر (عمّا، عمَّ، ممّن).</li><li>كلمات تنتهي بـ ا أو ى.</li><li>كلمات تنتهي بـ ة أو ت أو ه.</li><li>كلمات تبدأ بـ«لل» (للعمل، لليمون).</li><li>هذا، ذلك، لكن، أولئك، عمرو.</li><li>الهمزات، وعلامات الترقيم.</li></ol>
     <p style="margin-top:10px"><b>2. اكتب: الكلمة + القاعدة + السبب.</b> الكلمة بلا تعليل تفقد الدرجة. استعمل هذه الجمل كما هي:</p>
     <div class="tablebox"><table class="hist"><thead><tr><th>المطلوب</th><th>اكتب هكذا</th></tr></thead><tbody>${ANS_ROWS.map(r=>`<tr><td><b>${r[0]}</b></td><td>${W(r[1])}</td></tr>`).join('')}</tbody></table></div>
     <div class="row-btns" style="margin-top:14px"><button class="btn" data-act="practice" data-v="px">تدرّب على قطعة الآن</button></div>
   </section>
-  <section class="card" id="x-mcq"><h2 style="font-size:1.1rem;margin-bottom:8px">سؤال الاختيار: أكثر 10 فخاخ</h2>
+  <section class="card" id="x-mcq"><h2 style="font-size:1.1rem;margin-bottom:8px">${ico('checks')}سؤال الاختيار: أكثر 10 فخاخ</h2>
     <ol class="steps">${TRAPS.map(x=>`<li>${W(x)}</li>`).join('')}</ol>
     <p class="hint" style="margin-top:8px">اقرأ الخيارات الأربعة كلها قبل أن تختار، واستبعد الخطأ الواضح أولًا.</p>
     <div class="row-btns" style="margin-top:10px"><button class="btn" data-act="practice" data-v="all">تدرّب على 20 سؤالًا من كل المواضيع</button></div>
   </section>
-  <section class="card" id="x-write"><h2 style="font-size:1.1rem;margin-bottom:8px">قوالب الكتابة</h2>
+  <section class="card" id="x-write"><h2 style="font-size:1.1rem;margin-bottom:8px">${ico('pen')}قوالب الكتابة</h2>
     <p>الأجزاء الملوّنة تغيّرها بحسب السؤال، والباقي تحفظه كما هو.</p>
     ${WT.map(([h,id,t,o])=>`<h3 style="margin-top:14px">${h}</h3><div class="tplout"${id==='x3'||id==='x4'||id==='x5'?' style="text-indent:0"':''}>${t}</div><p class="hint" style="margin-top:6px">${o}</p>`).join('')}
     <div class="row-btns" style="margin-top:14px"><button class="btn primary" data-act="write1">تدرّب على كتابة (مهمة عشوائية)</button><button class="btn" data-act="practice" data-v="p10">تدرّب: الفقرة المقالية</button><button class="btn" data-act="practice" data-v="p11">تدرّب: الاستدلال والإقناع</button><button class="btn" data-act="practice" data-v="p12">تدرّب: الكتابة الوظيفية</button></div>
   </section>
-  <section class="card" id="x-para"><h2 style="font-size:1.1rem;margin-bottom:8px">قالب الفقرة العامة: لأي موضوع</h2>
+  <section class="card" id="x-para"><h2 style="font-size:1.1rem;margin-bottom:8px">${ico('para')}قالب الفقرة العامة: لأي موضوع</h2>
     <p>اكتب الموضوع وسيُملأ القالب. الأجزاء الملوّنة هي التي تغيّرها في الاختبار، والباقي تحفظه كما هو.</p>
     <div class="choice" style="margin-top:8px">${gb('0','الموضوع مذكّر (الوقت، العلم)')}${gb('1','الموضوع مؤنّث (القراءة، الصحة)')}</div>
     <div class="tplform">${inp('x','الموضوع','مثال: الرياضة')}${inp('b1','فائدة 1','مثال: تقوية الجسم')}${inp('b2','فائدة 2','مثال: الراحة النفسية')}${inp('harm','ضرر الإهمال','مثال: الكسل والأمراض')}${inp('adv','نصيحة (تبدأ بفعل مضارع)','مثال: يخصّص لها وقتًا كلّ يوم')}</div>
@@ -1669,7 +1704,7 @@ function vPrep(){
     <ol class="steps">${ESS_PTS.map(x=>`<li>${x}</li>`).join('')}</ol>
     <p class="hint">مذكّر ← مؤنّث: يُعدّ ← تُعدّ · لأنّه ← لأنّها · يؤثّر ← تؤثّر · عليه ← عليها · يساعد ← تساعد · يُسهم ← تُسهم.</p>
   </section>
-  <section class="card" id="x-last"><h2 style="font-size:1.1rem;margin-bottom:8px">قبل الدخول إلى الاختبار</h2>
+  <section class="card" id="x-last"><h2 style="font-size:1.1rem;margin-bottom:8px">${ico('done')}قبل الدخول إلى الاختبار</h2>
     <ol class="steps"><li>اقرأ السؤال مرتين، ونفّذ المطلوب بالضبط (استخرج ≠ علّل ≠ صوّب).</li><li>في القطعة: الكلمة + القاعدة + السبب، لكل كلمة.</li><li>في الفقرة: مسافة بادئة، فصحى، أدوات ربط، ونقطة في النهاية.</li><li>راجع الهمزات والتاء والألف في كل ما كتبت قبل التسليم.</li><li>لا تترك سؤالًا فارغًا؛ اكتب ما تعرفه.</li><li>في «صوّب الخطأ»: الخطأ ← الصواب ← التعليل.</li><li>في التصنيف (نوع الخاتمة، نوع الدعم، نوع الادّعاء): اذكر النوع وسببه في كلمات.</li></ol>
     <div class="row-btns" style="margin-top:12px"><button class="btn primary" data-act="mock">ابدأ نموذج الاختبار النهائي</button><button class="btn" data-act="rules">مراجعة القواعد</button></div>
   </section></div>`;

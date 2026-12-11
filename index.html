@@ -137,9 +137,15 @@ h2.sect{display:flex;align-items:center;gap:8px}
 .homecards button{text-align:start;border:1px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .homecards b{color:var(--accent);font-size:1.02rem}
 .homecards span{font-size:.84rem;color:var(--muted);line-height:1.5}
-.jumpbar{display:flex;flex-wrap:wrap;gap:6px;margin-block:12px}
-.jumpbar button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:600}
-.rules .card,.prep .card{scroll-margin-top:80px}
+:root{--hh:60px}
+.jumpbar{position:sticky;top:var(--hh);z-index:15;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:9px 16px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.jumpbar::-webkit-scrollbar{display:none}
+.jumpbar button{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 13px;font-size:.86rem;font-weight:600;white-space:nowrap}
+.jumpbar button:hover{border-color:var(--accent)}
+.jumpbar button[aria-current="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.jumpbar .jg{flex:none;font-size:.74rem;font-weight:700;color:var(--muted);padding-inline:6px 2px;white-space:nowrap}
+.jumpbar .jg:not(:first-child){border-inline-start:1px solid var(--line);padding-inline-start:10px;margin-inline-start:4px}
+.rules .card,.prep .card,.rules .unit{scroll-margin-top:calc(var(--hh) + 64px)}
 .unit{font-size:1.2rem;margin-block:26px 0;padding-bottom:6px;border-bottom:2px solid var(--ink)}
 .tplform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-block:10px}
 .tplform label{display:flex;flex-direction:column;gap:2px;font-size:.82rem;color:var(--muted)}
@@ -319,9 +325,6 @@ textarea.ar{min-height:130px;resize:vertical;line-height:1.8}
   .summary{position:sticky;bottom:8px;z-index:5;flex-wrap:nowrap;box-shadow:0 6px 20px rgba(20,32,55,.18);border:1px solid var(--line);background:var(--paper);padding:10px 12px;gap:10px}
   .summary .hint{font-size:.8rem}
   .summary .btn{flex:none}
-  .jumpbar{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
-  .jumpbar::-webkit-scrollbar{display:none}
-  .jumpbar button{flex:none}
   .errgrid{grid-template-columns:1fr}
   h1{font-size:1.35rem!important}
   .resgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1552,7 +1555,13 @@ function header(){
   if(UI.view==='exam'&&a){hb.innerHTML=`<span class="chip timer" id="timer" aria-label="الوقت المتبقي">--:--</span><button class="chip" data-act="navtoggle" aria-expanded="${UI.navOpen}">${ico('list')}قائمة الأسئلة</button>${themeBtn()}`;tick()}
   else{const nv=(v,l,i)=>`<button class="chip" data-act="${v}"${UI.view===v?' aria-current="page"':''}>${ico(i)}${l}</button>`;hb.innerHTML=`${nv('home','الرئيسية','home')}${nv('rules','مراجعة القواعد','book')}${nv('prep','دليل الاختبار','compass')}${themeBtn()}`}
 }
-function render(){header();({home:vHome,exam:vExam,confirm:vConfirm,result:vResult,review:vReview,rules:vRules,prep:vPrep}[UI.view])();}
+function spy(){const bar=document.querySelector('.jumpbar');if(!bar)return;const btns=[...bar.querySelectorAll('[data-act="jump"]')];const lim=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||60)+bar.offsetHeight+24;
+  let cur=btns[0];for(const b of btns){const el=document.getElementById(b.dataset.id);if(el&&el.getBoundingClientRect().top<=lim)cur=b}
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=btns[btns.length-1];
+  btns.forEach(b=>{const on=b===cur;if(on!==(b.getAttribute('aria-current')==='true')){b.setAttribute('aria-current',on);if(on){const r=b.getBoundingClientRect(),br=bar.getBoundingClientRect();if(r.left<br.left||r.right>br.right)bar.scrollBy({left:(r.left+r.width/2)-(br.left+br.width/2),behavior:'smooth'})}}})}
+function setHH(){const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px')}
+addEventListener('scroll',spy,{passive:true});addEventListener('resize',()=>{setHH();spy()});
+function render(){header();({home:vHome,exam:vExam,confirm:vConfirm,result:vResult,review:vReview,rules:vRules,prep:vPrep}[UI.view])();setHH();spy();}
 
 function vHome(){
   const a=active(),done=D.attempts.filter(x=>x.submitted).slice().reverse();
@@ -1671,9 +1680,10 @@ function vReview(){
     ${qs.length?passHTML(qs)+qs.map(q=>card(q,att,true)).join(''):'<div class="card">لا توجد أخطاء، أحسنت!</div>'}
     <div class="pager"><button class="btn" data-act="rprev" ${UI.rpage===0?'disabled':''}>→ السابق</button><button class="btn primary" data-act="rnext" ${UI.rpage>=pages.length-1?'disabled':''}>التالي ←</button></div>`;
 }
+const RJG={'r-hamza':'الوحدة 1','r-tahrir':'الوحدة 2','r-maqala':'الوحدة 3','r-wazifi':'الوحدة 4'};
 const RJ=[['r-hamza','الهمزة'],['r-hadhf','الحذف'],['r-ziyada','الزيادة'],['r-idgham','الإدغام'],['r-alif','الألف اللينة'],['r-ta','التاء والهاء'],['r-tahrir','التحرير'],['r-tarqim','الترقيم'],['r-faqra','الفقرة'],['r-akhta','الأخطاء الشائعة'],['r-maqala','الفقرة المقالية'],['r-hijaj','الاستدلال والإقناع'],['r-wazifi','الكتابة الوظيفية'],['r-ai','الذكاء الاصطناعي']];
 function vRules(){app.innerHTML=`<div class="pagehead"><div><div class="lbl">مراجعة القواعد</div><h2>كل قواعد الكتاب مع أرقام الصفحات (ص 17–149)</h2></div></div>
-  <div class="jumpbar">${RJ.map(([id,l])=>`<button type="button" data-act="jump" data-id="${id}">${l}</button>`).join('')}</div>`+document.getElementById('rulesTpl').innerHTML+`<div class="row-btns" style="margin-block:18px"><button class="btn primary" data-act="prep">دليل الاختبار ←</button></div>`}
+  <nav class="jumpbar" aria-label="أقسام القواعد">${RJ.map(([id,l])=>`${RJG[id]?`<span class="jg">${RJG[id]}</span>`:''}<button type="button" data-act="jump" data-id="${id}">${l}</button>`).join('')}</nav>`+document.getElementById('rulesTpl').innerHTML+`<div class="row-btns" style="margin-block:18px"><button class="btn primary" data-act="prep">دليل الاختبار ←</button></div>`}
 
 /* ---------- exam prep ---------- */
 const ph=(v,l)=>v.trim()?esc(v.trim()):`<mark>${l}</mark>`;
@@ -1712,7 +1722,7 @@ function vPrep(){
   const inp=(f,l,ph2)=>`<label>${l}<input class="ar" data-act="tpl" data-f="${f}" dir="rtl" autocomplete="off" spellcheck="false" placeholder="${ph2}" value="${esc(t[f])}"></label>`;
   app.innerHTML=`<div class="prep">
   <div class="pagehead"><div><div class="lbl">دليل الاختبار</div><h2>الاختبار النهائي: الكتاب كاملًا (ص 17–169)، وأغلبه أسئلة موضوعية</h2></div></div>
-  <div class="jumpbar"><button type="button" data-act="jump" data-id="x-form">شكل الاختبار</button><button type="button" data-act="jump" data-id="x-err">الأخطاء الشائعة</button><button type="button" data-act="jump" data-id="x-pass">سؤال القطعة</button><button type="button" data-act="jump" data-id="x-mcq">سؤال الاختيار</button><button type="button" data-act="jump" data-id="x-write">قوالب الكتابة</button><button type="button" data-act="jump" data-id="x-para">قالب الفقرة</button><button type="button" data-act="jump" data-id="x-last">قبل الدخول</button></div>
+  <nav class="jumpbar" aria-label="أقسام الدليل"><button type="button" data-act="jump" data-id="x-form">شكل الاختبار</button><button type="button" data-act="jump" data-id="x-err">الأخطاء الشائعة</button><button type="button" data-act="jump" data-id="x-pass">سؤال القطعة</button><button type="button" data-act="jump" data-id="x-mcq">سؤال الاختيار</button><button type="button" data-act="jump" data-id="x-write">قوالب الكتابة</button><button type="button" data-act="jump" data-id="x-para">قالب الفقرة</button><button type="button" data-act="jump" data-id="x-last">قبل الدخول</button></nav>
   <section class="card" id="x-form"><h2 style="font-size:1.1rem;margin-bottom:8px">${ico('exam')}شكل الاختبار</h2>
     <table class="hist"><thead><tr><th>السؤال</th><th>المطلوب</th><th>كيف تتدرب هنا</th></tr></thead><tbody>
       <tr><td><b>اختيار من متعدد · صح وخطأ</b></td><td>أغلب الاختبار، على الكتاب كله، وأهمّه الجديد بعد المنتصف (ص 83–149)</td><td>«كل المواضيع» أو موضوعًا واحدًا من الصفحة الرئيسية</td></tr>

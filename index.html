@@ -264,7 +264,9 @@ textarea.ar{min-height:130px;resize:vertical;line-height:1.8}
 .navkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted);margin-top:10px}
 
 /* result */
-.score{font-family:"Aref Ruqaa",Amiri,serif;color:var(--red);font-size:3.2rem;line-height:1}
+.score{font-family:"Aref Ruqaa",Amiri,serif;color:var(--accent);font-size:3.2rem;line-height:1}
+.score.lo{color:var(--red)}
+.score.hi{color:var(--green)}
 .resgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-block:14px}
 .resgrid div{background:var(--soft);border-radius:10px;padding:10px 12px}
 .resgrid b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
@@ -706,6 +708,7 @@ const LET=['أ','ب','ج','د'];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const W=s=>s.replace(/«([^»]+)»/g,'<b class="w">«$1»</b>');
 const norm=s=>(s||'').replace(/[ً-ْٰـ]/g,'').replace(/ٱ/g,'ا').replace(/ی/g,'ي').replace(/ک/g,'ك').replace(/[\s‌-‏.,،؛:!؟?«»"'()\-]/g,'');
+const fixEq=(x,y)=>{const a=norm(x),b=norm(y);return a!==''&&(a===b||a===b.replace(/^[وفبل]/,'')||b===a.replace(/^[وفبل]/,''))};
 const fmt=x=>{const r=Math.round(x*10)/10;return String(r)};
 const clock=ms=>{const s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 
@@ -1447,7 +1450,7 @@ function grade(q,att){
     case 'text':got=q.a.some(x=>norm(x)===norm(a))?1:0;break;
     case 'conv':{const v=a||{};info.w=q.ans.some(x=>norm(x)===norm(v.w));info.t=v.t===q.t;info.r=v.r!==undefined&&v.r!==''&&+v.r===q.r;got=(info.w+info.t+info.r)/3;break}
     case 'ext':{const v=a||{};let hit=0,fp=0,keys=0;q.toks.forEach((t,i)=>{const k=t[1]||'',m=v[i]||'';if(k){keys++;if(m===k)hit++}else if(m)fp++});info={hit,fp,keys};got=max*Math.max(0,hit-fp)/keys;break}
-    case 'fix':{const v=a||{};let ok=0,fp=0,errs=0;q.toks.forEach((t,i)=>{if(t[1])errs++;const f=v[i];if(!f||!f.on)return;if(t[1]){if(norm(f.v)===norm(t[1]))ok++}else fp++});info={ok,fp,errs};got=max*Math.max(0,ok-fp*.5)/errs;break}
+    case 'fix':{const v=a||{};let ok=0,fp=0,errs=0;q.toks.forEach((t,i)=>{if(t[1])errs++;const f=v[i];if(!f||!f.on)return;if(t[1]){if(fixEq(f.v,t[1]))ok++}else fp++});info={ok,fp,errs};got=max*Math.max(0,ok-fp*.5)/errs;break}
     case 'essay':{const c=att.ess[q.id]||[];got=max*c.filter(Boolean).length/q.pts.length;if(!att.essSeen[q.id])return{got:0,max,status:'pend',blank};break}
   }
   const status=blank?'blank':got>=max-1e-9?'ok':got>0?'part':'bad';
@@ -1502,7 +1505,7 @@ function body(q,att,rv){
       return tools+`<div class="passage">${toks}</div>`}
     case 'fix':{const v=a||{};
       const toks=q.toks.map((t,i)=>{const f=v[i];const on=f&&f.on;let c='tok'+(on?' flagged':'');
-        if(rv){if(t[1])c+=on&&norm(f.v)===norm(t[1])?' g-ok':on?' g-bad':' g-miss';else if(on)c+=' g-fp'}
+        if(rv){if(t[1])c+=on&&fixEq(f.v,t[1])?' g-ok':on?' g-bad':' g-miss';else if(on)c+=' g-fp'}
         return `<span class="${c}" data-act="fixtok" data-q="${q.id}" data-i="${i}" ${rv?'':'tabindex="0" role="button"'}>${t[0]}</span>${t[3]||''}`}).join(' ');
       const fl=q.toks.map((t,i)=>[t,i]).filter(([t,i])=>v[i]&&v[i].on);
       const list=rv?'':(fl.length?`<div class="fixlist">${fl.map(([t,i])=>`<div class="fixrow"><span class="from">${t[0]}</span><span class="arrow">←</span><input class="ar" id="fx-${q.id}-${i}" data-act="fixv" data-q="${q.id}" data-i="${i}" dir="rtl" autocomplete="off" spellcheck="false" placeholder="اكتب الصواب" value="${esc(v[i].v||'')}"></div>`).join('')}</div>`:'<p class="hint">لم تحدد أي كلمة بعد.</p>');
@@ -1525,7 +1528,7 @@ function feedback(q,att){
       <div class="keylist">${q.modes.map(m=>`<div><b>${q.modes.length>1?'همزات ال'+MODE_LBL[m]:'الكلمات ذات الهمزة المتوسطة'}</b><ol>${list(m)}</ol></div>`).join('')}</div><div>${q.e}</div>`;break}
     case 'fix':{const i=g.info,v=a||{};
       detail=`<div>صوّبت ${i.ok} من ${i.errs}${i.fp?`، وحددت ${i.fp} كلمة صحيحة (−½ لكل واحدة)`:''}.</div><div class="legend"><span class="l1">اكتشفته وصوّبته</span><span class="l2">تصويبك خطأ</span><span class="l3">لم تكتشفه</span></div>
-      <ol>${q.toks.filter(t=>t[1]).map(t=>{const i2=q.toks.indexOf(t),f=v[i2];return `<li><b class="w" style="color:var(--red)">${t[0]}</b> ← <b class="w c">${t[1]}</b>: ${t[2]}${f&&f.on&&norm(f.v)!==norm(t[1])?` <span class="hint">(كتبتَ: ${esc(f.v||'—')})</span>`:''}</li>`}).join('')}</ol><div>${q.e}</div>`;break}
+      <ol>${q.toks.filter(t=>t[1]).map(t=>{const i2=q.toks.indexOf(t),f=v[i2];return `<li><b class="w" style="color:var(--red)">${t[0]}</b> ← <b class="w c">${t[1]}</b>: ${t[2]}${f&&f.on&&!fixEq(f.v,t[1])?` <span class="hint">(كتبتَ: ${esc(f.v||'—')})</span>`:''}</li>`}).join('')}</ol><div>${q.e}</div>`;break}
     case 'essay':{const c=att.ess[q.id]||[];
       detail=`<div class="model"><b>الإجابة النموذجية:</b> ${q.m}</div><div class="checks">${q.pts.map((p,j)=>`<label><input type="checkbox" id="k-${q.id}-${j}" data-act="tick" data-q="${q.id}" data-j="${j}" ${c[j]?'checked':''}><span>${p}</span></label>`).join('')}</div>`;break}
   }
@@ -1642,7 +1645,7 @@ function vResult(){
   const att=D.attempts.find(a=>a.id===UI.att);if(!att){UI.view='home';return render()}
   const t=totals(att);
   app.innerHTML=`<section class="card"><div class="lbl">نتيجة الاختبار${att.auto?' · سُلِّم تلقائيًّا لانتهاء الوقت':''}</div>
-    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;margin-block:8px"><span class="score num">${fmt(t.pct)} / 100</span><b style="font-size:1.2rem">${gradeLabel(t.pct)}</b></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;margin-block:8px"><span class="score num${t.pct>=90?' hi':t.pct<60?' lo':''}">${fmt(t.pct)} / 100</span><b style="font-size:1.2rem">${gradeLabel(t.pct)}</b></div>
     <div class="hint">${esc(att.name||'طالب')} · ${new Date(att.start).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})} · الزمن المستغرق: <span class="num">${clock(att.end-att.start)}</span> · عدد الأسئلة: <span class="num">${t.n}</span></div>
     <div class="resgrid"><div><b>${t.ok}</b><span>إجابة صحيحة</span></div><div><b>${t.bad}</b><span>إجابة خاطئة</span></div><div><b>${t.part}</b><span>إجابة جزئية</span></div><div><b>${t.blank}</b><span>بلا إجابة</span></div></div>
     ${t.pend?`<div class="notice">لديك ${t.pend} أسئلة مقالية بانتظار تصحيحك. افتح المراجعة، وضع علامة على النقاط التي ذكرتها في إجابتك لتُضاف درجتها.</div>`:''}

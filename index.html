@@ -146,6 +146,25 @@ h2.sect{display:flex;align-items:center;gap:8px}
 .jumpbar .jg{flex:none;font-size:.74rem;font-weight:700;color:var(--muted);padding-inline:6px 2px;white-space:nowrap}
 .jumpbar .jg:not(:first-child){border-inline-start:1px solid var(--line);padding-inline-start:10px;margin-inline-start:4px}
 .rules .card,.prep .card,.rules .unit{scroll-margin-top:calc(var(--hh) + 64px)}
+.secnav{position:sticky;top:var(--hh);z-index:16;margin:12px -16px 0;padding:8px 16px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.secunits{display:flex;flex-wrap:wrap;gap:8px}
+.sunit{position:relative}
+.sunit>button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:6px 10px 6px 12px;font-weight:600;font-size:.9rem;white-space:nowrap}
+.sunit>button:hover{border-color:var(--accent)}
+.sunit>button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);font-size:.78rem}
+.sunit>button .chev,.secbtn .chev{width:16px;height:16px;color:var(--muted);transition:transform .2s}
+.sunit.open>button .chev,.secnav.open .secbtn .chev{transform:rotate(180deg)}
+.sunit.cur>button{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.sunit.cur>button b{background:var(--accent);color:var(--accent-ink)}
+.smenu{display:none;position:absolute;top:calc(100% + 6px);inset-inline-start:0;min-width:250px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(20,32,55,.18);padding:6px;z-index:20}
+.sunit.open .smenu{display:block}
+.smenu button{display:flex;justify-content:space-between;align-items:baseline;width:100%;gap:14px;border:0;background:none;padding:9px 10px;border-radius:8px;text-align:start;font-weight:600;font-size:.93rem}
+.smenu button:hover{background:var(--soft)}
+.smenu button[aria-current="true"]{background:var(--accent-soft);color:var(--accent)}
+.smenu small{color:var(--muted);font-weight:500;font-size:.78rem;white-space:nowrap}
+.seccur{margin-inline-start:auto;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.seccur b{color:var(--ink)}
+.secbtn{display:none}
 .unit{font-size:1.2rem;margin-block:26px 0;padding-bottom:6px;border-bottom:2px solid var(--ink)}
 .tplform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-block:10px}
 .tplform label{display:flex;flex-direction:column;gap:2px;font-size:.82rem;color:var(--muted)}
@@ -324,6 +343,15 @@ textarea.ar{min-height:130px;resize:vertical;line-height:1.8}
   .step{margin-block:14px 8px}
   .summary{position:sticky;bottom:8px;z-index:5;flex-wrap:nowrap;box-shadow:0 6px 20px rgba(20,32,55,.18);border:1px solid var(--line);background:var(--paper);padding:10px 12px;gap:10px}
   .summary .hint{font-size:.8rem}
+  .secnav{flex-direction:column;align-items:stretch;gap:0}
+  .secbtn{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 12px;font-weight:600;text-align:start}
+  .secbtn .secu{color:var(--accent);font-size:.8rem;white-space:nowrap}
+  .secbtn .secs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .secunits,.seccur{display:none}
+  .secnav.open .secunits{display:block;max-height:68vh;overflow:auto;margin-top:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(20,32,55,.18)}
+  .secnav.open .sunit>button{width:100%;border:0;background:none;padding:10px 6px 4px;pointer-events:none;font-size:.82rem;color:var(--muted)}
+  .secnav.open .sunit>button .chev{display:none}
+  .secnav.open .smenu{display:block;position:static;box-shadow:none;border:0;padding:0 0 4px;min-width:0}
   .summary .btn{flex:none}
   .errgrid{grid-template-columns:1fr}
   h1{font-size:1.35rem!important}
@@ -1555,10 +1583,13 @@ function header(){
   if(UI.view==='exam'&&a){hb.innerHTML=`<span class="chip timer" id="timer" aria-label="الوقت المتبقي">--:--</span><button class="chip" data-act="navtoggle" aria-expanded="${UI.navOpen}">${ico('list')}قائمة الأسئلة</button>${themeBtn()}`;tick()}
   else{const nv=(v,l,i)=>`<button class="chip" data-act="${v}"${UI.view===v?' aria-current="page"':''}>${ico(i)}${l}</button>`;hb.innerHTML=`${nv('home','الرئيسية','home')}${nv('rules','مراجعة القواعد','book')}${nv('prep','دليل الاختبار','compass')}${themeBtn()}`}
 }
-function spy(){const bar=document.querySelector('.jumpbar');if(!bar)return;const btns=[...bar.querySelectorAll('[data-act="jump"]')];const lim=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||60)+bar.offsetHeight+24;
+function spy(){const bar=document.querySelector('.jumpbar,.secnav');if(!bar)return;const sec=bar.classList.contains('secnav');const btns=[...bar.querySelectorAll('[data-act="jump"]')];const lim=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||60)+(sec?56:bar.offsetHeight)+24;
   let cur=btns[0];for(const b of btns){const el=document.getElementById(b.dataset.id);if(el&&el.getBoundingClientRect().top<=lim)cur=b}
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=btns[btns.length-1];
-  btns.forEach(b=>{const on=b===cur;if(on!==(b.getAttribute('aria-current')==='true')){b.setAttribute('aria-current',on);if(on){const r=b.getBoundingClientRect(),br=bar.getBoundingClientRect();if(r.left<br.left||r.right>br.right)bar.scrollBy({left:(r.left+r.width/2)-(br.left+br.width/2),behavior:'smooth'})}}})}
+  btns.forEach(b=>{const on=b===cur;if(on!==(b.getAttribute('aria-current')==='true')){b.setAttribute('aria-current',on);if(on&&!sec){const r=b.getBoundingClientRect(),br=bar.getBoundingClientRect();if(r.left<br.left||r.right>br.right)bar.scrollBy({left:(r.left+r.width/2)-(br.left+br.width/2),behavior:'smooth'})}}});
+  if(sec&&cur){const su=cur.closest('.sunit'),k=[...bar.querySelectorAll('.sunit')].indexOf(su),t=cur.querySelector('span').textContent;
+    bar.querySelectorAll('.sunit').forEach(x=>x.classList.toggle('cur',x===su));
+    bar.querySelector('.secu').textContent='الوحدة '+(k+1);bar.querySelector('.secs').textContent=t;bar.querySelector('.seccur b').textContent=t}}
 function setHH(){const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px')}
 addEventListener('scroll',spy,{passive:true});addEventListener('resize',()=>{setHH();spy()});
 function render(){header();({home:vHome,exam:vExam,confirm:vConfirm,result:vResult,review:vReview,rules:vRules,prep:vPrep}[UI.view])();setHH();spy();}
@@ -1681,9 +1712,19 @@ function vReview(){
     <div class="pager"><button class="btn" data-act="rprev" ${UI.rpage===0?'disabled':''}>→ السابق</button><button class="btn primary" data-act="rnext" ${UI.rpage>=pages.length-1?'disabled':''}>التالي ←</button></div>`;
 }
 const RJG={'r-hamza':'الوحدة 1','r-tahrir':'الوحدة 2','r-maqala':'الوحدة 3','r-wazifi':'الوحدة 4'};
+const RJU=[['u1',['r-hamza','r-hadhf','r-ziyada','r-idgham','r-alif','r-ta']],['u2',['r-tahrir','r-tarqim','r-faqra','r-akhta']],['u3',['r-maqala','r-hijaj']],['u4',['r-wazifi','r-ai']]];
+const CHEV='<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function secNav(){const lbl=Object.fromEntries(RJ);
+  return `<nav class="secnav" aria-label="أقسام القواعد"><button type="button" class="secbtn" data-act="secmenu" aria-expanded="false"><span class="secu">الوحدة 1</span><span class="secs">الهمزة</span>${CHEV}</button>
+  <div class="secunits">${RJU.map(([uid,ids],k)=>{const un={u1:'الرسم الإملائي',u2:'التحرير والأخطاء',u3:'الفقرة المقالية',u4:'الكتابة الوظيفية'}[uid];
+    return `<div class="sunit" data-u="${uid}"><button type="button" data-act="secunit" aria-expanded="false" aria-haspopup="true"><b>${k+1}</b>${un}${CHEV}</button>
+    <div class="smenu" role="menu">${ids.map(id=>`<button type="button" role="menuitem" data-act="jump" data-id="${id}"><span>${lbl[id]}</span><small data-pg="${id}"></small></button>`).join('')}</div></div>`}).join('')}</div>
+  <div class="seccur">الآن: <b>الهمزة</b></div></nav>`}
+function closeSec(){document.querySelectorAll('.sunit.open').forEach(x=>{x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')});const n=document.querySelector('.secnav.open');if(n){n.classList.remove('open');n.querySelector('.secbtn').setAttribute('aria-expanded','false')}}
 const RJ=[['r-hamza','الهمزة'],['r-hadhf','الحذف'],['r-ziyada','الزيادة'],['r-idgham','الإدغام'],['r-alif','الألف اللينة'],['r-ta','التاء والهاء'],['r-tahrir','التحرير'],['r-tarqim','الترقيم'],['r-faqra','الفقرة'],['r-akhta','الأخطاء الشائعة'],['r-maqala','الفقرة المقالية'],['r-hijaj','الاستدلال والإقناع'],['r-wazifi','الكتابة الوظيفية'],['r-ai','الذكاء الاصطناعي']];
 function vRules(){app.innerHTML=`<div class="pagehead"><div><div class="lbl">مراجعة القواعد</div><h2>كل قواعد الكتاب مع أرقام الصفحات (ص 17–149)</h2></div></div>
-  <nav class="jumpbar" aria-label="أقسام القواعد">${RJ.map(([id,l])=>`${RJG[id]?`<span class="jg">${RJG[id]}</span>`:''}<button type="button" data-act="jump" data-id="${id}">${l}</button>`).join('')}</nav>`+document.getElementById('rulesTpl').innerHTML+`<div class="row-btns" style="margin-block:18px"><button class="btn primary" data-act="prep">دليل الاختبار ←</button></div>`}
+  ${secNav()}`+document.getElementById('rulesTpl').innerHTML+`<div class="row-btns" style="margin-block:18px"><button class="btn primary" data-act="prep">دليل الاختبار ←</button></div>`;
+  app.querySelectorAll('.smenu small[data-pg]').forEach(x=>{const h=document.getElementById(x.dataset.pg);x.textContent=(h&&h.querySelector('.pg')||{}).textContent||''})}
 
 /* ---------- exam prep ---------- */
 const ph=(v,l)=>v.trim()?esc(v.trim()):`<mark>${l}</mark>`;
@@ -1816,7 +1857,9 @@ function onAct(t){
     case 'home':UI.view='home';render();window.scrollTo(0,0);return;
     case 'rules':UI.view='rules';render();window.scrollTo(0,0);return;
     case 'prep':UI.view='prep';render();window.scrollTo(0,0);return;
-    case 'jump':{const el=document.getElementById(t.dataset.id);el&&el.scrollIntoView({block:'start'});return}
+    case 'secunit':{const su=t.closest('.sunit'),was=su.classList.contains('open');closeSec();if(!was){su.classList.add('open');t.setAttribute('aria-expanded','true')}return}
+    case 'secmenu':{const n=t.closest('.secnav'),was=n.classList.contains('open');closeSec();if(!was){n.classList.add('open');t.setAttribute('aria-expanded','true');const c=n.querySelector('.smenu [aria-current="true"]'),box=n.querySelector('.secunits');if(c&&box)box.scrollTop=c.offsetTop-box.clientHeight/2}return}
+    case 'jump':{closeSec();const el=document.getElementById(t.dataset.id);el&&el.scrollIntoView({block:'start'});return}
     case 'mock':{if(active()){UI.view='home';render();window.scrollTo(0,0);return}const inp=document.getElementById('stuName');if(inp)D.name=inp.value;newAttempt(true);UI.view='exam';UI.navOpen=false;render();window.scrollTo(0,0);return}
     case 'tplg':UI.tpl.f=t.dataset.v==='1';render();return;
     case 'write1':if(active()){UI.view='home';render();window.scrollTo(0,0);return}newAttempt(false,[t.dataset.v?Q.find(q=>q.id===t.dataset.v):rnd(Q.filter(q=>q.part==='pe'))]);UI.view='exam';UI.navOpen=false;render();window.scrollTo(0,0);return;
@@ -1854,8 +1897,8 @@ function onAct(t){
       try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='تم نسخ النتيجة.'},fallback)}catch(err){fallback()}return}
   }
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')return;if(t.disabled)return;onAct(t)});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&(e.target.dataset.act==='tok'||e.target.dataset.act==='fixtok')){e.preventDefault();onAct(e.target)}});
+document.addEventListener('click',e=>{if(!e.target.closest('.secnav'))closeSec();const t=e.target.closest('[data-act]');if(!t||t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')return;if(t.disabled)return;onAct(t)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSec();if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&(e.target.dataset.act==='tok'||e.target.dataset.act==='fixtok')){e.preventDefault();onAct(e.target)}});
 
 /* hamza keyboard */
 const kbd=document.getElementById('kbd');let target=null;
